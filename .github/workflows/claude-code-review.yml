@@ -14,9 +14,13 @@ jobs:
   claude-review:
     # Only trigger code review for PRs from the main repository due to upstream OIDC issues
     # https://github.com/anthropics/claude-code-action/issues/542
+    # Skip Dependabot PRs: claude-code-action rejects bot actors unless they are
+    # listed in allowed_bots, and Dependabot-triggered runs cannot read the
+    # CLAUDE_CODE_OAUTH_TOKEN Actions secret, so the job can only fail there.
     if: |
       (github.event.pull_request.head.repo.full_name == github.repository) &&
-      (github.event.pull_request.draft == false)
+      (github.event.pull_request.draft == false) &&
+      (github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     permissions:
       contents: read
